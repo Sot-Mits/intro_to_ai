@@ -1,0 +1,8 @@
+Call:actor(_5494,_5436,_5498)
+Exit:actor(the_hudsucker_proxy,tim_robbins,norville_barnes)
+Call:director(_868,tim_robbins)
+Fail:director(_868,tim_robbins)
+Redo:actor(_860,_802,_864)
+Exit:actor(the_hudsucker_proxy,sam_raimi,hudsucker_brainstormer)
+Call:director(_868,sam_raimi)
+Exit:director(crimewave,sam_raimi)
