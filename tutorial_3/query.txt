@@ -1,0 +1,1 @@
+trace, actor(M, A1, _), actor(M, A2, _), actor(M, A3, _), A1 = A2, A2 = A3, A1 = A3, director(M, D), actor(D, A1, _).
