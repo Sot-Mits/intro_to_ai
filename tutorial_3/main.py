@@ -3,113 +3,120 @@ import re
 import pydot
 from io import StringIO
 
-def parse_trace_file(tree, filename):
-    """Main method that parses trace file and builds search tree"""
-    tree.create_node("Query Start", "root")
+class PrologTraceParser:
+    def __init__(self):
+        self.tree = Tree()
+        self.call_stack = []  #Stack to track current call hierarchy
+        self.node_counter = 0
+        self.current_parent = "root"
 
-    with open(filename, 'r') as file:
-        for line in file:
-            line = line.strip()
-            if not line:
-                continue
+    def parse_trace_file(self, filename):
+        """Main method that parses trace file and builds search tree"""
+        self.tree.create_node("Query Start", "root")
 
-           process_line(line)
+        with open(filename, 'r') as file:
+            for line in file:
+                line = line.strip()
+                if not line:
+                    continue
 
-    return tree
+                self._process_line(line)
 
-def process_line(line):
-    """Process a single line from the trace file"""
-    #Extrcat event type and goal using regex
-    match = re.match(r'^(Call|Exit|Fail|Redo):\s*(.+)$', line)
-    if not match:
-        return
+        return self.tree
 
-    event_type, goal = match.groups()
-    goal = goal.strip()
+    def _process_line(self, line):
+        """Process a single line from the trace file"""
+        #Extrcat event type and goal using regex
+        match = re.match(r'^(Call|Exit|Fail|Redo):\s*(.+)$', line)
+        if not match:
+            return
 
-    #Handle different event types
-    handlers = {
-        'Call': handle_call,
-        'Exit': handle_exit,
-        'Fail': handle_fail,
-        'Redo': handle_redo
-    }
+        event_type, goal = match.groups()
+        goal = goal.strip()
 
-    if event_type in handlers:
-        handlers[event_type](goal)
+        #Handle different event types
+        handlers = {
+            'Call': self._handle_call,
+            'Exit': self._handle_exit,
+            'Fail': self._handle_fail,
+            'Redo': self._handle_redo
+        }
 
-def _generate_node_id(node_counter):
-    """Generate unique node ID"""
-    node_counter += 1
-    return f"node{node_counter}"
+        if event_type in handlers:
+            handlers[event_type](goal)
 
-def _extract_predicate_name(goal):
-    """Extract the main predicate name from a goal"""
-    if '(' in goal:
-        return goal.split('(', 1)[0].strip()
-    return goal
+    def _generate_node_id(self):
+        """Generate unique node ID"""
+        self.node_counter += 1
+        return f"node_{self.node_counter}"
 
-def _handle_call(goal):
-    """Handle Call event - create new node and push to stack"""
-    node_id = generate_node_id()
+    def _extract_predicate_name(self, goal):
+        """Extract the main predicate name from a goal"""
+        if '(' in goal:
+            return goal.split('(', 1)[0].strip()
+        return goal
 
-    #Create the call node
-    tree.create_node(f"Call: {goal}", node_id, parent=current_parent)
+    def _handle_call(self, goal):
+        """Handle Call event - create new node and push to stack"""
+        node_id = self._generate_node_id()
 
-    #Update stack and current parent
-    call_stack.append((node_id, goal))
-    current_parent = node_id
+        #Create the call node
+        self.tree.create_node(f"Call: {goal}", node_id, parent=self.current_parent)
 
-def _handle_exit(goal):
-    """Handle Exit event - mark success and pop from stack"""
-    if not call_stack:
-        return
+        #Update stack and current parent
+        self.call_stack.append((node_id, goal))
+        self.current_parent = node_id
 
-    #Create exit node as child of the corresponding call
-    call_node_id, call_goal = call_stack[-1]
+    def _handle_exit(self, goal):
+        """Handle Exit event - mark success and pop from stack"""
+        if not self.call_stack:
+            return
 
-    #Check if this exit matches the current call
-    if extract_predicate_name(call_goal) == extract_predicate_name(goal):
-        node_id = generate_node_id()
-        tree.create_node(f"Exit: {goal}", node_id, parent=call_node_id)
+        #Create exit node as child of the corresponding call
+        call_node_id, call_goal = self.call_stack[-1]
 
-        #Pop from stack and update current parent
-        call_stack.pop()
-        current_parent = call_stack[-1][0] if call_stack else "root"
+        #Check if this exit matches the current call
+        if self._extract_predicate_name(call_goal) == self._extract_predicate_name(goal):
+            node_id = self._generate_node_id()
+            self.tree.create_node(f"Exit: {goal}", node_id, parent=call_node_id)
 
-def _handle_fail(goal):
-    """Handle Fail event - mark failure and pop from stack"""
-    if not call_stack:
-        return
+            #Pop from stack and update current parent
+            self.call_stack.pop()
+            self.current_parent = self.call_stack[-1][0] if self.call_stack else "root"
 
-    call_node_id, call_goal = call_stack[-1]
+    def _handle_fail(self, goal):
+        """Handle Fail event - mark failure and pop from stack"""
+        if not self.call_stack:
+            return
 
-    #Create fail node
-    node_id = generate_node_id()
-    tree.create_node(f"Fail: {goal}", node_id, parent=call_node_id)
+        call_node_id, call_goal = self.call_stack[-1]
 
-    #Pop from stack
-    call_stack.pop()
-    .current_parent = call_stack[-1][0] if call_stack else "root"
+        #Create fail node
+        node_id = self._generate_node_id()
+        self.tree.create_node(f"Fail: {goal}", node_id, parent=call_node_id)
 
-def _handle_redo(goal):
-    """Handle Redo event - backtrack to previous call"""
-    if not call_stack:
-        return
+        #Pop from stack
+        self.call_stack.pop()
+        self.current_parent = self.call_stack[-1][0] if self.call_stack else "root"
 
-    #Find the most recent matching call in the stack
-    predicate_name = extract_predicate_name(goal)
+    def _handle_redo(self, goal):
+        """Handle Redo event - backtrack to previous call"""
+        if not self.call_stack:
+            return
 
-    for i in range(len(call_stack) - 1, -1, -1):
-        call_node_id, call_goal = call_stack[i]
-        if extract_predicate_name(call_goal) == predicate_name:
-            #Create redo node
-            node_id = generate_node_id()
-            tree.create_node(f"Redo: {goal}", node_id, parent=call_node_id)
+        #Find the most recent matching call in the stack
+        predicate_name = self._extract_predicate_name(goal)
 
-            #Update current parent to this call for subsequent events
-            current_parent = call_node_id
-            break
+        for i in range(len(self.call_stack) - 1, -1, -1):
+            call_node_id, call_goal = self.call_stack[i]
+            if self._extract_predicate_name(call_goal) == predicate_name:
+                #Create redo node
+                node_id = self._generate_node_id()
+                self.tree.create_node(f"Redo: {goal}", node_id, parent=call_node_id)
+
+                #Update current parent to this call for subsequent events
+                self.current_parent = call_node_id
+                break
 
 def export_tree_to_graphviz(tree, filename):
     """Export tree to Graphviz format using treelib's built-in function"""
@@ -217,14 +224,31 @@ def display_tree_statistics(tree):
             percentage = (count / total_nodes) * 100
             print(f"  {event}: {count} nodes ({percentage:.1f}%)")
 
-
-tree = Tree()
-call_stack = []  #Stack to track current call hierarchy
-node_counter = 0
-current_parent = "root"
+#Run the parser
+parser = PrologTraceParser()
 
 #Parse the trace file
 trace_file = "Lab3.txt"
 print(f"Parsing trace file: {trace_file}")
-search_tree = parse_trace_file(trace_file)
+search_tree = parser.parse_trace_file(trace_file)
 
+#Display in pts
+print("\n" + "="*60)
+print("ASCII TREE REPRESENTATION")
+print("="*60)
+search_tree.show()
+
+#Display stats
+display_tree_statistics(search_tree)
+
+#Export to graph viz fermat
+print("\n" + "="*60)
+print("GRAPHVIZ EXPORT")
+print("="*60)
+graphviz_data = export_tree_to_graphviz(search_tree, "prolog_search_tree")
+
+#Create pydot visualization
+print("\n" + "="*60)
+print("PYDOT VISUALIZATION")
+print("="*60)
+visualize(search_tree, "prolog_search_tree.png")
