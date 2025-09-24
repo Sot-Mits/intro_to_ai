@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
-cd tutorial_3
+cd tutorial_4
 ../venv/bin/python main.py
