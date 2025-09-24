@@ -5,6 +5,7 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import accuracy_score
 
 class CustomRandomForest:
+	#I saw some Python repos structure their code like this instead of having it be a simple script and I'll do it too
     def __init__(self, n_estimators=100, max_features='sqrt', max_samples=0.8,
                  criterion='gini', max_depth=None, min_samples_split=2):
         self.n_estimators = n_estimators
@@ -50,6 +51,7 @@ class CustomRandomForest:
             self.trees.append(tree)
             self.feature_indices.append(feature_indices)
 
+    def predict(self, X):
         predictions = []
 
         for tree, feature_idx in zip(self.trees, self.feature_indices):
@@ -68,26 +70,23 @@ class CustomRandomForest:
 
         return np.array(final_predictions)
 
-#Lad data
-try:
-    labelled_data = pd.read_excel('dataset_labelled.xlsx')
-    unlabelled_data = pd.read_excel('dataset_unlabelled.xlsx')
-except FileNotFoundError:
-    print("Please make sure both 'dataset_labelled.xlsx' and 'dataset_unlabelled.xlsx' are in current directory")
-    return
+def main():
+    #Lad data
+    try:
+        labelled_data = pd.read_excel('dataset_labelled.xlsx')
+        unlabelled_data = pd.read_excel('dataset_unlabelled.xlsx')
+    except FileNotFoundError:
+        print("Please make sure both 'dataset_labelled.xlsx' and 'dataset_unlabelled.xlsx' are in current directory")
+        return
 
-X_labelled = labelled_data.drop('Breast cancer type', axis=1)
-y_labelled = labelled_data['Breast cancer type']
+    X_labelled = labelled_data.drop('Breast cancer type', axis=1)
+    y_labelled = labelled_data['Breast cancer type']
 
-mask = ~y_labelled.isna()
-X_labelled = X_labelled[mask]
-y_labelled = y_labelled[mask].astype(int)
+    mask = ~y_labelled.isna()
+    X_labelled = X_labelled[mask]
+    y_labelled = y_labelled[mask].astype(int)
 
-X_unlabelled = unlabelled_data.drop('Breast cancer type', axis=1)
+    X_unlabelled = unlabelled_data.drop('Breast cancer type', axis=1)
 
-print(f"Labelled data shape: {X_labelled.shape}")
-print(f"Unlabelled data shape: {X_unlabelled.shape}")
-print(f"Class distribution in labelled data:\n{y_labelled.value_counts().sort_index()}") #My LSP says there's an error but I couldn't induce it
-
-print("\nCross Validation Results")
-
+if __name__ == "__main__":
+    main()
