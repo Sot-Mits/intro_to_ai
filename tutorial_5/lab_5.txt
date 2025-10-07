@@ -1,0 +1,72 @@
+Layout:
+
+MLPs
+
+    Final training accuracy: 99.94%
+    Final validation accuracy: 98.28%
+    Number of parameters: 535,818
+
+    1.1
+        Yes, the model is overfitting. The training loss continues to decrease while the validation loss starts increasing after epoch 1. The gap between training and validation accuracy widens significantly, with training accuracy reaching near-perfect levels while validation accuracy plateaus
+
+    1.2
+        Overfitting begins at approximately epoch 1
+
+Overfitting
+    
+    Training accuracy: 99.40%
+    Validation accuracy: 98.43%
+
+    2.1
+        Dropout helped reduce overfitting significantly. The gap between training and validation accuracy started at epoch 4 as opposed to epoch 1.
+    
+    Early Stopping
+        Final epoch: 9
+        Training accuracy: 99.29%
+        Validation accuracy: 97.92%
+
+    2.2
+        Early stopping improved performance by preventing the model from continuing to overfit. It stopped training at epoch 9 instead of 50, achieving similar validation accuracy (97.92%) to the full 50-epoch training (98.43%) but with better generalization and less overfitting
+
+    Regularization Comparison Table
+        Do in pdf
+
+CNNs
+
+    Final validation accuracy: 99.19%
+    Number of parameters: 421,642
+    Training time: 4.5 minutes
+
+    3.1
+        MLP parameters: 535,818
+        CNN parameters: 421,642
+        Difference: 114,176 fewer parameters in CNN
+
+    3.2
+        The CNN achieves higher accuracy (99.19%) than the best MLP (98.43%) despite having ~4/5 of the parameters. This demonstrates that CNNs are much more parameter-efficient for image data
+
+Hyperparameters
+
+    Chosen Option: B - CNN Depth
+
+    Validation accuracy: 99.12%
+    Number of parameters: 458,570
+    Did performance improve? N
+
+    4.1
+        With learning_rate=0.1, the training process becomes unstable - the loss oscillates wildly and fails to converge properly. This occurs because the learning rate is too large, causing the optimizer to overshoot the minimum of the loss function rather than converging smoothly.
+
+Reflection
+
+    5.1
+        I would choose the CNN model for mobile deployment because it has significantly fewer parameters while achieving higher accuracy. The smaller model size means faster inference and lower memory usage, which are critical constraints for mobile applications
+
+    5.2
+        I would explain that simply adding more layers and neurons often leads to overfitting, and the model memorizes the training data but fails to generalize. This approach also dramatically increases computational costs and training time without guaranteed performance improvements. Regularization techniques and architectural choices tailored to the data type are more effective strategies
+
+    5.3
+        Two practical strategies for improving performance while avoiding overfitting without changing the data are:
+            Dropout regularization
+                Randomly disabling neurons during training to prevent co-adaptation and force the network to learn more robust features
+            Early stopping
+                Monitoring validation performance and stopping training when it plateaus or degrades, preventing the model from over-optimizing on training data
